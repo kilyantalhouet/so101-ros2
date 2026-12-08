@@ -1,0 +1,96 @@
+<?xml version="1.0"?> <!-- this is like a shebang--> 
+ 
+
+<robot name="my_robot" xmlns:xacro="http://www.ros.org/wiki/xacro"> <!-- opens a robot tag--> 
+
+ 
+
+<link name="base_link"> <!-- define link--> 
+
+<visual> <!-- define visual of link--> 
+
+<geometry> <!-- define visual geometry--> 
+
+<box size="0.6 0.4 0.2"/> 
+
+</geometry> 
+
+<origin xyz="0 0 0" rpy="0 0 0"/> <!-- define visual origin--> 
+
+<material name="green" /> 
+
+</visual> 
+
+</link> 
+
+ 
+
+<link name="wheel_left_link"> <!-- define link--> 
+
+<visual> <!-- define visual of link--> 
+
+<geometry> <!-- define visual geometry--> 
+
+<cylinder radius="0.1" length="0.06"/> 
+
+</geometry> 
+
+<origin xyz="0 0 0" rpy="1.57 0 0"/> <!-- define visual origin--> 
+
+<material name="gray" /> 
+
+</visual> 
+
+</link> 
+
+ 
+
+<link name="wheel_right_link"> <!-- define link--> 
+
+<visual> <!-- define visual of link--> 
+
+<geometry> <!-- define visual geometry--> 
+
+<cylinder radius="0.1" length="0.06"/> 
+
+</geometry> 
+
+<origin xyz="0 0 0" rpy="1.57 0 0"/> <!-- define visual origin--> 
+
+<material name="gray" /> 
+
+</visual> 
+
+</link> 
+
+ 
+
+<joint name="base_lw_joint" type="continuous"> <!-- define joint--> 
+
+<parent link="base_link"/> 
+
+<child link="wheel_left_link"/> 
+
+<origin xyz="-0.2 0.2 -0.1" rpy="0 0 0"/> 
+
+<axis xyz="0 1 0"/> 
+
+</joint> 
+
+ 
+
+<joint name="base_rw_joint" type="continuous"> <!-- define joint--> 
+
+<parent link="base_link"/> 
+
+<child link="wheel_right_link"/> 
+
+<origin xyz="-0.2 -0.2 -0.1" rpy="0 0 0"/> 
+
+<axis xyz="0 1 0"/> 
+
+</joint> 
+
+</robot> <!-- this is how you close a robot tag--> 
+
+ 

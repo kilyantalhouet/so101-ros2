@@ -1,0 +1,15 @@
+<?xml version="1.0"?> <!-- this is like a shebang--> 
+
+<material name="orange"> <!-- define color--> 
+
+<color rgba="1 0.36 0 0.1"/> 
+
+</material> 
+
+ 
+
+<material name="gray"> <!-- define color--> 
+
+<color rgba="0.5 0.5 0.5 1"/> 
+
+</material> 
