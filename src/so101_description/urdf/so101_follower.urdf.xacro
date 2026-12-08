@@ -1,96 +1,380 @@
-<?xml version="1.0"?> <!-- this is like a shebang--> 
- 
+<?xml version="1.0"?>
 
-<robot name="my_robot" xmlns:xacro="http://www.ros.org/wiki/xacro"> <!-- opens a robot tag--> 
+<robot name="so101_follower" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
- 
+    <!-- Include materials -->
+    <xacro:include filename="materials.xacro"/>
 
-<link name="base_link"> <!-- define link--> 
+    <!-- Mesh directory -->
+    <xacro:property name="mesh_path"
+        value="package://so101_description/meshes"/>
 
-<visual> <!-- define visual of link--> 
 
-<geometry> <!-- define visual geometry--> 
+    <!-- ==================================== -->
+    <!-- BASE LINK                            -->
+    <!-- ==================================== -->
 
-<box size="0.6 0.4 0.2"/> 
+    <link name="base_link">
 
-</geometry> 
+        <!-- Base plate -->
+        <visual>
+            <origin xyz="-0.00636471 0 -0.0024"
+                    rpy="${pi/2} 0 ${pi/2}"/>
+            <geometry>
+                <mesh filename="${mesh_path}/base_so101_v2.stl"/>
+            </geometry>
+            <material name="orange"/>
+        </visual>
 
-<origin xyz="0 0 0" rpy="0 0 0"/> <!-- define visual origin--> 
+        <!-- Base motor holder -->
+        <visual>
+            <origin xyz="-0.00636471 -0.0000994414 -0.0024"
+                    rpy="${pi/2} 0 ${pi/2}"/>
+            <geometry>
+                <mesh filename="${mesh_path}/base_motor_holder_so101_v1.stl"/>
+            </geometry>
+            <material name="orange"/>
+        </visual>
 
-<material name="green" /> 
+        <!-- Waveshare mounting plate -->
+        <visual>
+            <origin xyz="-0.0309827 -0.000199441 0.0474"
+                    rpy="${pi/2} 0 ${pi/2}"/>
+            <geometry>
+                <mesh filename="${mesh_path}/waveshare_mounting_plate_so101_v2.stl"/>
+            </geometry>
+            <material name="orange"/>
+        </visual>
 
-</visual> 
+    </link>
 
-</link> 
 
- 
+    <!-- BASE MOTOR -->
 
-<link name="wheel_left_link"> <!-- define link--> 
+    <link name="motor_base_link">
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="${mesh_path}/sts3215_03a_v1.stl"/>
+            </geometry>
+            <material name="gray"/>
+        </visual>
+    </link>
 
-<visual> <!-- define visual of link--> 
+    <joint name="base_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="motor_base_link"/>
+        <origin xyz="0.0263353 0 0.0437"
+                rpy="0 0 0"/>
+    </joint>
 
-<geometry> <!-- define visual geometry--> 
 
-<cylinder radius="0.1" length="0.06"/> 
+    <!-- ==================================== -->
+    <!-- SHOULDER LINK                        -->
+    <!-- ==================================== -->
 
-</geometry> 
+    <link name="shoulder_link">
 
-<origin xyz="0 0 0" rpy="1.57 0 0"/> <!-- define visual origin--> 
+        <!-- Shoulder motor holder -->
+        <visual>
+            <origin xyz="-0.0675992 -0.000177759 0.0158499"
+                    rpy="${pi/2} ${-pi/2} 0"/>
+            <geometry>
+                <mesh filename="${mesh_path}/motor_holder_so101_base_v1.stl"/>
+            </geometry>
+            <material name="orange"/>
+        </visual>
 
-<material name="gray" /> 
+        <!-- Rotation pitch body -->
+        <visual>
+            <origin xyz="0.0122008 0.0000222413 0.0464"
+                    rpy="${-pi/2} 0 0"/>
+            <geometry>
+                <mesh filename="${mesh_path}/rotation_pitch_so101_v1.stl"/>
+            </geometry>
+            <material name="orange"/>
+        </visual>
 
-</visual> 
+    </link>
 
-</link> 
+    <!-- Joint 1: Shoulder pan -->
+    <joint name="shoulder_pan" type="revolute">
+        <parent link="base_link"/>
+        <child link="shoulder_link"/>
+        <origin xyz="0.0388353 0 0.0624"
+                rpy="${pi} 0 ${-pi}"/>
+        <axis xyz="0 0 1"/>
+        <limit lower="-1.91986"
+               upper="1.91986"
+               effort="10"
+               velocity="10"/>
+    </joint>
 
- 
 
-<link name="wheel_right_link"> <!-- define link--> 
+    <!-- SHOULDER MOTOR -->
 
-<visual> <!-- define visual of link--> 
+    <link name="motor_shoulder_link">
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="${mesh_path}/sts3215_03a_v1.stl"/>
+            </geometry>
+            <material name="gray"/>
+        </visual>
+    </link>
 
-<geometry> <!-- define visual geometry--> 
+    <joint name="motor_shoulder_joint" type="fixed">
+        <parent link="shoulder_link"/>
+        <child link="motor_shoulder_link"/>
+        <origin xyz="-0.0303992 0.000422241 -0.0417"
+                rpy="${pi/2} ${pi/2} 0"/>
+    </joint>
 
-<cylinder radius="0.1" length="0.06"/> 
 
-</geometry> 
+    <!-- ==================================== -->
+    <!-- UPPER ARM LINK                       -->
+    <!-- ==================================== -->
 
-<origin xyz="0 0 0" rpy="1.57 0 0"/> <!-- define visual origin--> 
+    <link name="upper_arm_link">
 
-<material name="gray" /> 
+        <visual>
+            <origin xyz="-0.065085 0.012 0.0182"
+                    rpy="${pi} 0 0"/>
+            <geometry>
+                <mesh filename="${mesh_path}/upper_arm_so101_v1.stl"/>
+            </geometry>
+            <material name="orange"/>
+        </visual>
 
-</visual> 
+    </link>
 
-</link> 
+    <!-- Joint 2: Shoulder lift -->
+    <joint name="shoulder_lift" type="revolute">
+        <parent link="shoulder_link"/>
+        <child link="upper_arm_link"/>
+        <origin xyz="-0.0303992 -0.0182778 -0.0542"
+                rpy="${-pi/2} ${-pi/2} 0"/>
+        <axis xyz="0 0 1"/>
+        <limit lower="-1.74533"
+               upper="1.74533"
+               effort="10"
+               velocity="10"/>
+    </joint>
 
- 
 
-<joint name="base_lw_joint" type="continuous"> <!-- define joint--> 
+    <!-- UPPER ARM MOTOR -->
 
-<parent link="base_link"/> 
+    <link name="motor_upper_arm_link">
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="${mesh_path}/sts3215_03a_v1.stl"/>
+            </geometry>
+            <material name="gray"/>
+        </visual>
+    </link>
 
-<child link="wheel_left_link"/> 
+    <joint name="motor_upper_arm_joint" type="fixed">
+        <parent link="upper_arm_link"/>
+        <child link="motor_upper_arm_link"/>
+        <origin xyz="-0.11257 -0.0155 0.0187"
+                rpy="${-pi} 0 ${-pi/2}"/>
+    </joint>
 
-<origin xyz="-0.2 0.2 -0.1" rpy="0 0 0"/> 
 
-<axis xyz="0 1 0"/> 
+    <!-- ==================================== -->
+    <!-- LOWER ARM LINK                       -->
+    <!-- ==================================== -->
 
-</joint> 
+    <link name="lower_arm_link">
 
- 
+        <!-- Lower arm body -->
+        <visual>
+            <origin xyz="-0.0648499 -0.032 0.0182"
+                    rpy="${pi} 0 0"/>
+            <geometry>
+                <mesh filename="${mesh_path}/under_arm_so101_v1.stl"/>
+            </geometry>
+            <material name="orange"/>
+        </visual>
 
-<joint name="base_rw_joint" type="continuous"> <!-- define joint--> 
+        <!-- Wrist motor holder -->
+        <visual>
+            <origin xyz="-0.0648499 -0.032 0.018"
+                    rpy="${-pi} 0 0"/>
+            <geometry>
+                <mesh filename="${mesh_path}/motor_holder_so101_wrist_v1.stl"/>
+            </geometry>
+            <material name="orange"/>
+        </visual>
 
-<parent link="base_link"/> 
+    </link>
 
-<child link="wheel_right_link"/> 
+    <!-- Joint 3: Elbow flex -->
+    <joint name="elbow_flex" type="revolute">
+        <parent link="upper_arm_link"/>
+        <child link="lower_arm_link"/>
+        <origin xyz="-0.11257 -0.028 0"
+                rpy="0 0 ${pi/2}"/>
+        <axis xyz="0 0 1"/>
+        <limit lower="-1.69"
+               upper="1.69"
+               effort="10"
+               velocity="10"/>
+    </joint>
 
-<origin xyz="-0.2 -0.2 -0.1" rpy="0 0 0"/> 
 
-<axis xyz="0 1 0"/> 
+    <!-- LOWER ARM MOTOR -->
 
-</joint> 
+    <link name="motor_lower_arm_link">
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="${mesh_path}/sts3215_03a_v1.stl"/>
+            </geometry>
+            <material name="gray"/>
+        </visual>
+    </link>
 
-</robot> <!-- this is how you close a robot tag--> 
+    <joint name="motor_lower_arm_joint" type="fixed">
+        <parent link="lower_arm_link"/>
+        <child link="motor_lower_arm_link"/>
+        <origin xyz="-0.1224 0.0052 0.0187"
+                rpy="${-pi} 0 ${-pi}"/>
+    </joint>
 
- 
+
+    <!-- ==================================== -->
+    <!-- WRIST LINK                           -->
+    <!-- ==================================== -->
+
+    <link name="wrist_link">
+
+        <visual>
+            <origin xyz="0 -0.028 0.0181"
+                    rpy="${-pi/2} ${-pi/2} 0"/>
+            <geometry>
+                <mesh filename="${mesh_path}/wrist_roll_pitch_so101_v2.stl"/>
+            </geometry>
+            <material name="orange"/>
+        </visual>
+
+    </link>
+
+    <!-- Joint 4: Wrist flex -->
+    <joint name="wrist_flex" type="revolute">
+        <parent link="lower_arm_link"/>
+        <child link="wrist_link"/>
+        <origin xyz="-0.1349 0.0052 0"
+                rpy="0 0 ${-pi/2}"/>
+        <axis xyz="0 0 1"/>
+        <limit lower="-1.65806"
+               upper="1.65806"
+               effort="10"
+               velocity="10"/>
+    </joint>
+
+
+    <!-- WRIST MOTOR -->
+
+    <link name="motor_wrist_link">
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="${mesh_path}/sts3215_03a_no_horn_v1.stl"/>
+            </geometry>
+            <material name="gray"/>
+        </visual>
+    </link>
+
+    <joint name="motor_wrist_joint" type="fixed">
+        <parent link="wrist_link"/>
+        <child link="motor_wrist_link"/>
+        <origin xyz="0 -0.0424 0.0306"
+                rpy="${pi/2} ${pi/2} 0"/>
+    </joint>
+
+
+    <!-- ==================================== -->
+    <!-- GRIPPER LINK                         -->
+    <!-- ==================================== -->
+
+    <link name="gripper_link">
+
+        <!-- Gripper body and fixed jaw -->
+        <visual>
+            <origin xyz="0 -0.000218214 0.000949706"
+                    rpy="${-pi} 0 0"/>
+            <geometry>
+                <mesh filename="${mesh_path}/wrist_roll_follower_so101_v1.stl"/>
+            </geometry>
+            <material name="orange"/>
+        </visual>
+
+    </link>
+
+    <!-- Joint 5: Wrist roll -->
+    <joint name="wrist_roll" type="revolute">
+        <parent link="wrist_link"/>
+        <child link="gripper_link"/>
+        <origin xyz="0 -0.0611 0.0181"
+                rpy="${pi/2} 0.0486795 ${pi}"/>
+        <axis xyz="0 0 1"/>
+        <limit lower="-2.74385"
+               upper="2.84121"
+               effort="10"
+               velocity="10"/>
+    </joint>
+
+
+    <!-- GRIPPER MOTOR -->
+
+    <link name="motor_gripper_link">
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="${mesh_path}/sts3215_03a_v1.stl"/>
+            </geometry>
+            <material name="gray"/>
+        </visual>
+    </link>
+
+    <joint name="motor_gripper_joint" type="fixed">
+        <parent link="gripper_link"/>
+        <child link="motor_gripper_link"/>
+        <origin xyz="0.0077 0.0001 -0.0234"
+                rpy="${-pi/2} 0 0"/>
+    </joint>
+
+
+    <!-- ==================================== -->
+    <!-- MOVING GRIPPER JAW                   -->
+    <!-- ==================================== -->
+
+    <link name="moving_jaw_link">
+
+        <visual>
+            <origin xyz="0 0 0.0189"
+                    rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="${mesh_path}/moving_jaw_so101_v1.stl"/>
+            </geometry>
+            <material name="orange"/>
+        </visual>
+
+    </link>
+
+    <!-- Joint 6: Gripper -->
+    <joint name="gripper" type="revolute">
+        <parent link="gripper_link"/>
+        <child link="moving_jaw_link"/>
+        <origin xyz="0.0202 0.0188 -0.0234"
+                rpy="${pi/2} 0 0"/>
+        <axis xyz="0 0 1"/>
+        <limit lower="-0.174533"
+               upper="1.74533"
+               effort="10"
+               velocity="10"/>
+    </joint>
+
+</robot>
